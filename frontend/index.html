@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>DevOps Mini Project</title>
+</head>
+<body>
+    <h1>Frontend tương tác với Backend</h1>
+    
+    <button onclick="fetchAbout()">Lấy thông tin sinh viên (/about)</button>
+    <button onclick="fetchHealth()">Kiểm tra hệ thống (/health)</button>
+
+    <div style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;" id="result">
+        Kết quả sẽ hiển thị ở đây...
+    </div>
+
+    <script>
+        // Gọi API từ Backend đang chạy ở port 3000
+        function fetchAbout() {
+            fetch('http://localhost:3000/about')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('result').innerText = JSON.stringify(data, null, 2);
+                });
+        }
+
+        function fetchHealth() {
+            fetch('http://localhost:3000/health')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('result').innerText = JSON.stringify(data, null, 2);
+                });
+        }
+    </script>
+</body>
+</html>

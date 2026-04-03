@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # --- DỊCH VỤ DATABASE ---
+  database:
+    image: postgres:15-alpine
+    container_name: devops_db
+    environment:
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_DB=devops_miniproject
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - devops-network
+
+  # --- DỊCH VỤ BACKEND ---
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: devops_backend
+    ports:
+      - "3000:3000"
+    environment: # ĐÁP ỨNG YÊU CẦU MỤC 3 CỦA ĐỀ BÀI
+      - PORT=3000
+      - DB_HOST=database # Gọi thẳng tên service của database ở trên
+      - DB_URL=postgresql://myuser:mypassword@database:5432/devops_miniproject
+      - APP_NAME=NodeJS_DevOps_MiniProject
+    depends_on:
+      - database
+    networks:
+      - devops-network
+
+  # --- DỊCH VỤ FRONTEND ---
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: devops_frontend
+    ports:
+      - "8080:80" # Truy cập frontend qua http://localhost:8080
+    depends_on:
+      - backend
+    networks:
+      - devops-network
+
+# Định nghĩa network chung để các container nhìn thấy nhau
+networks:
+  devops-network:
+    driver: bridge
+
+# Định nghĩa volume để lưu trữ dữ liệu DB không bị mất khi xóa container
+volumes:
+  db_data:
