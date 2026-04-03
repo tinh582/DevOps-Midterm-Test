@@ -5,31 +5,51 @@
     <title>DevOps Mini Project</title>
 </head>
 <body>
-    <h1>Frontend tương tác với Backend</h1>
+    <h1>Frontend tương tác với Backend & DB</h1>
     
-    <button onclick="fetchAbout()">Lấy thông tin sinh viên (/about)</button>
+    <div style="margin-bottom: 20px; padding: 10px; background: #f0f0f0;">
+        <h3>1. Thêm thông tin vào Database (POST)</h3>
+        <input type="text" id="fname" placeholder="Họ tên">
+        <input type="text" id="sid" placeholder="MSSV">
+        <input type="text" id="cname" placeholder="Lớp">
+        <button onclick="postAbout()">Lưu vào DB</button>
+    </div>
+
+    <h3>2. Đọc thông tin từ hệ thống (GET)</h3>
+    <button onclick="fetchAbout()">Lấy thông tin sinh viên từ DB (/about)</button>
     <button onclick="fetchHealth()">Kiểm tra hệ thống (/health)</button>
 
-    <div style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;" id="result">
+    <div style="margin-top: 20px; padding: 10px; border: 1px solid #ccc; white-space: pre-wrap;" id="result">
         Kết quả sẽ hiển thị ở đây...
     </div>
 
     <script>
-        // Gọi API từ Backend đang chạy ở port 3000
+        // Gọi API POST để lưu dữ liệu
+        function postAbout() {
+            const data = {
+                full_name: document.getElementById('fname').value,
+                student_id: document.getElementById('sid').value,
+                class_name: document.getElementById('cname').value
+            };
+            fetch('http://localhost:3000/about', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(data => document.getElementById('result').innerText = JSON.stringify(data, null, 2));
+        }
+
         function fetchAbout() {
             fetch('http://localhost:3000/about')
                 .then(res => res.json())
-                .then(data => {
-                    document.getElementById('result').innerText = JSON.stringify(data, null, 2);
-                });
+                .then(data => document.getElementById('result').innerText = JSON.stringify(data, null, 2));
         }
 
         function fetchHealth() {
             fetch('http://localhost:3000/health')
                 .then(res => res.json())
-                .then(data => {
-                    document.getElementById('result').innerText = JSON.stringify(data, null, 2);
-                });
+                .then(data => document.getElementById('result').innerText = JSON.stringify(data, null, 2));
         }
     </script>
 </body>
