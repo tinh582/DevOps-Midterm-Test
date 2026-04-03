@@ -24,6 +24,8 @@ services:
     container_name: devops_backend
     ports:
       - "3000:3000"
+    env_file:       
+      - .env          
     environment: # ĐÁP ỨNG YÊU CẦU MỤC 3 CỦA ĐỀ BÀI
       - PORT=3000
       - DB_HOST=database # Gọi thẳng tên service của database ở trên
